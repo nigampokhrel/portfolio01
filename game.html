@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111329">
+  <meta name="description" content="Flip & Dash is a free, pass-friendly Truth or Dare party game.">
+  <title>Flip &amp; Dash — Truth or Dare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --night: #111329;
+      --panel: #1b1d38;
+      --panel-light: #242644;
+      --white: #f8f7ff;
+      --muted: #a3a6c1;
+      --lime: #d8fa62;
+      --pink: #ff7797;
+      --blue: #7ba4ff;
+      --line: rgba(255, 255, 255, .1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 12% 20%, rgba(92, 70, 169, .28), transparent 35%),
+        radial-gradient(ellipse at 89% 63%, rgba(42, 115, 151, .15), transparent 32%),
+        var(--night);
+      color: var(--white);
+      font-family: "DM Sans", system-ui, sans-serif;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 3px solid var(--lime);
+      outline-offset: 3px;
+    }
+    .topbar {
+      width: min(1140px, 100%);
+      height: 76px;
+      margin: auto;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--white);
+      text-decoration: none;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -.7px;
+    }
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 11px;
+      background: var(--lime);
+      color: var(--night);
+      font-size: 20px;
+      transform: rotate(-8deg);
+    }
+    .back-link {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: color .2s;
+    }
+    .back-link:hover { color: var(--white); }
+    .shell {
+      width: min(1080px, calc(100% - 40px));
+      margin: 12px auto 46px;
+    }
+    .intro { margin: 0 auto 24px; text-align: center; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--lime);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 12px var(--lime);
+    }
+    h1, h2, p { margin-top: 0; }
+    h1 {
+      margin: 9px 0 7px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(34px, 6vw, 54px);
+      line-height: 1.06;
+      letter-spacing: -2.6px;
+    }
+    h1 span { color: var(--lime); }
+    .intro p { margin: 0; color: var(--muted); font-size: 14px; }
+    .game-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(300px, .88fr);
+      min-height: 510px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      background: rgba(27, 29, 56, .89);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .28);
+    }
+    .station {
+      position: relative;
+      min-height: 510px;
+      overflow: hidden;
+      isolation: isolate;
+      background: linear-gradient(180deg, #22234a 0%, #343160 48%, #f0a078 100%);
+    }
+    .station::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      content: "";
+      background:
+        linear-gradient(180deg, rgba(20, 18, 48, .12), transparent 45%, rgba(17, 19, 41, .24)),
+        radial-gradient(ellipse at 48% 48%, rgba(255, 211, 139, .45), transparent 30%);
+    }
+    .stars {
+      position: absolute;
+      inset: 0 0 43%;
+      opacity: .65;
+      background-image:
+        radial-gradient(circle, #fff 1px, transparent 1.5px),
+        radial-gradient(circle, #f7d8bd 1px, transparent 1.5px);
+      background-position: 12px 19px, 37px 43px;
+      background-size: 75px 70px, 103px 91px;
+      mask-image: linear-gradient(#000, transparent 95%);
+    }
+    .city {
+      position: absolute;
+      right: -2%;
+      bottom: 32%;
+      left: -2%;
+      height: 34%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 7px;
+      opacity: .88;
+      background: linear-gradient(transparent 93%, rgba(24, 25, 53, .6) 93%);
+    }
+    .building {
+      position: relative;
+      width: clamp(29px, 8%, 68px);
+      height: var(--height);
+      border: 1px solid rgba(25, 28, 59, .28);
+      border-bottom: 0;
+      background:
+        repeating-linear-gradient(0deg, transparent 0 15px, rgba(254, 219, 161, .37) 15px 19px),
+        repeating-linear-gradient(90deg, transparent 0 12px, rgba(254, 219, 161, .27) 12px 15px),
+        #4b4265;
+    }
+    .building:nth-child(3n) { background-color: #66516c; }
+    .building:nth-child(2n) { background-color: #393b68; }
+    .track {
+      position: absolute;
+      right: -20%;
+      bottom: -24%;
+      left: -20%;
+      height: 59%;
+      transform: perspective(170px) rotateX(30deg);
+      transform-origin: top;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 12%, rgba(22, 23, 45, .9) 12.3% 13%, transparent 13.3% 24.5%),
+        repeating-linear-gradient(0deg, #26263f 0 9px, #7d5868 10px 13px, #29283e 15px 22px);
+      box-shadow: 0 -18px 45px rgba(22, 22, 49, .25);
+    }
+    .track::before, .track::after {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      content: "";
+      background: #ffd8aa;
+      box-shadow: 0 0 13px 2px rgba(255, 223, 178, .62);
+    }
+    .track::before { left: 24%; transform: rotate(2deg); }
+    .track::after { right: 24%; transform: rotate(-2deg); }
+    .signal {
+      position: absolute;
+      z-index: 1;
+      top: 26%;
+      left: 13%;
+      width: 10px;
+      height: 57px;
+      border: 2px solid #282844;
+      border-radius: 9px;
+      background: #22233e;
+      box-shadow: 0 0 14px rgba(0, 0, 0, .2);
+    }
+    .signal::before, .signal::after {
+      position: absolute;
+      left: 2px;
+      width: 3px;
+      height: 3px;
+      content: "";
+      border-radius: 50%;
+      background: #ff7a7e;
+      box-shadow: 0 0 8px #ff7a7e;
+    }
+    .signal::before { top: 8px; }
+    .signal::after { top: 20px; background: #a3f595; box-shadow: 0 0 8px #a3f595; }
+    .station-copy {
+      position: absolute;
+      z-index: 2;
+      top: 26px;
+      left: 28px;
+      max-width: 270px;
+    }
+    .station-copy strong {
+      display: block;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 16px;
+    }
+    .station-copy span { color: rgba(255, 255, 255, .7); font-size: 12px; }
+    .game-status {
+      position: absolute;
+      z-index: 2;
+      top: 26px;
+      right: 24px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 99px;
+      background: rgba(25, 25, 48, .22);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .bottle-stage {
+      position: absolute;
+      z-index: 3;
+      right: 0;
+      bottom: 13%;
+      left: 0;
+      display: grid;
+      justify-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+    .bottle-wrap {
+      width: 92px;
+      height: 142px;
+      display: grid;
+      place-items: center;
+      perspective: 600px;
+    }
+    .bottle {
+      width: 62px;
+      height: 127px;
+      overflow: visible;
+      filter: drop-shadow(0 14px 10px rgba(23, 19, 40, .35));
+      transform-origin: center;
+    }
+    .bottle.flip { animation: bottle-flip 1.2s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes bottle-flip {
+      0% { transform: rotate(0) translateY(0) scale(1); }
+      30% { transform: rotate(185deg) translateY(-86px) scale(1.12); }
+      68% { transform: rotate(515deg) translateY(-39px) scale(1.08); }
+      100% { transform: rotate(720deg) translateY(0) scale(1); }
+    }
+    .bottle-caption {
+      max-width: 280px;
+      min-height: 45px;
+      text-shadow: 0 1px 10px rgba(21, 20, 41, .25);
+    }
+    .bottle-caption strong { display: block; font-size: 19px; }
+    .bottle-caption span { color: rgba(255, 255, 255, .78); font-size: 12px; }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 36px clamp(23px, 4vw, 46px);
+    }
+    .controls[hidden] { display: none; }
+    .setup-label {
+      margin: 0 0 9px;
+      color: var(--lime);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.7px;
+      text-transform: uppercase;
+    }
+    .controls h2 {
+      margin: 0 0 7px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 25px;
+      letter-spacing: -.8px;
+    }
+    .subtext {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .player-form { display: flex; gap: 8px; margin-bottom: 14px; }
+    .player-form input {
+      width: 100%;
+      min-width: 0;
+      padding: 12px 13px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #14162c;
+      color: var(--white);
+      font-size: 13px;
+    }
+    .player-form input::placeholder { color: #777b9c; }
+    .add-button {
+      width: 44px;
+      flex: 0 0 44px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--panel-light);
+      color: var(--lime);
+      cursor: pointer;
+      font-size: 22px;
+      transition: background .2s, transform .2s;
+    }
+    .add-button:hover { transform: translateY(-1px); background: #303353; }
+    .player-list {
+      display: flex;
+      min-height: 42px;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 8px;
+      margin: 0 0 20px;
+      padding: 0;
+      list-style: none;
+    }
+    .player-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      background: rgba(255, 255, 255, .035);
+      color: #e5e5f1;
+      font-size: 12px;
+    }
+    .remove-player {
+      display: grid;
+      width: 17px;
+      height: 17px;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .1);
+      color: #d5d6e3;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .remove-player:hover { background: rgba(255, 119, 151, .3); color: white; }
+    .mode-title {
+      margin: 0 0 8px;
+      color: #c7c8d7;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .mode-picker { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; margin-bottom: 19px; }
+    .mode-button {
+      min-height: 39px;
+      padding: 6px 4px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      transition: border-color .2s, color .2s, background .2s;
+    }
+    .mode-button[aria-pressed="true"] {
+      border-color: rgba(216, 250, 98, .55);
+      background: rgba(216, 250, 98, .1);
+      color: var(--lime);
+    }
+    .primary-button, .secondary-button, .choice-button {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      border: 0;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+      transition: transform .18s, filter .18s, background .18s;
+    }
+    .primary-button {
+      width: 100%;
+      background: var(--lime);
+      color: #1a1c25;
+      box-shadow: 0 7px 22px rgba(216, 250, 98, .13);
+    }
+    .primary-button:hover, .choice-button:hover { transform: translateY(-2px); filter: brightness(1.05); }
+    button:disabled { cursor: not-allowed; opacity: .45; transform: none !important; }
+    .fine-print { margin: 12px 0 0; color: #81849f; font-size: 10px; text-align: center; }
+    .round-screen { width: 100%; }
+    .round-screen[hidden] { display: none; }
+    .round-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 21px;
+    }
+    .round-number {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .4px;
+    }
+    .change-players {
+      padding: 6px 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .change-players:hover { color: var(--white); }
+    .round-screen h2 { margin-bottom: 5px; font-size: clamp(25px, 3vw, 30px); }
+    .selected-player { margin: 0 0 19px; color: var(--muted); font-size: 13px; }
+    .selected-player strong { color: var(--lime); }
+    .choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 20px 0 16px; }
+    .choice-button { min-height: 88px; flex-direction: column; gap: 4px; border: 1px solid transparent; }
+    .choice-button .choice-emoji { font-size: 21px; }
+    .choice-button strong { font-size: 15px; }
+    .choice-button small { font-size: 10px; font-weight: 500; opacity: .76; }
+    .truth-button { background: rgba(123, 164, 255, .13); border-color: rgba(123, 164, 255, .22); color: #9db9ff; }
+    .dare-button { background: rgba(255, 119, 151, .13); border-color: rgba(255, 119, 151, .22); color: #ff9ab0; }
+    .prompt-card {
+      margin: 0 0 16px;
+      padding: 19px 17px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #15172e;
+      animation: prompt-in .35s ease both;
+    }
+    @keyframes prompt-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    .prompt-card[hidden] { display: none; }
+    .prompt-tag {
+      display: block;
+      margin-bottom: 9px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    .prompt-tag.truth { color: var(--blue); }
+    .prompt-tag.dare { color: var(--pink); }
+    .prompt-text { margin: 0; color: #f3f2fa; font-size: 16px; font-weight: 600; line-height: 1.5; }
+    .round-actions { display: flex; gap: 8px; }
+    .round-actions .primary-button { flex: 1; }
+    .secondary-button {
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .secondary-button:hover { background: rgba(255, 255, 255, .06); color: var(--white); }
+    .helper {
+      margin: 13px 0 0;
+      color: #81849f;
+      font-size: 10px;
+      line-height: 1.5;
+      text-align: center;
+    }
+    .footer-note {
+      margin: 18px 0 0;
+      color: #747894;
+      font-size: 11px;
+      text-align: center;
+    }
+    .footer-note strong { color: #a3a6c1; }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+    @media (max-width: 760px) {
+      .topbar { height: 64px; padding: 0 18px; }
+      .shell { width: min(560px, calc(100% - 24px)); margin-top: 8px; }
+      .intro { margin-bottom: 18px; }
+      .game-card { grid-template-columns: 1fr; }
+      .station { min-height: 340px; }
+      .bottle-stage { bottom: 7%; gap: 3px; }
+      .bottle-wrap { height: 127px; }
+      .bottle { width: 54px; height: 111px; }
+      .station-copy { top: 17px; left: 18px; }
+      .game-status { top: 17px; right: 15px; }
+      .track { bottom: -29%; height: 61%; }
+      .controls { padding: 24px 22px 27px; }
+    }
+    @media (max-width: 400px) {
+      .topbar { padding: 0 13px; }
+      .shell { width: calc(100% - 16px); }
+      .station { min-height: 315px; }
+      .controls { padding: 21px 17px 23px; }
+      .mode-button { font-size: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html#my-projects" aria-label="Flip and Dash, back to portfolio projects">
+      <span class="brand-mark" aria-hidden="true">↗</span> flip &amp; dash
+    </a>
+    <a class="back-link" href="index.html#my-projects">← Back to portfolio</a>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <div class="eyebrow"><span class="live-dot" aria-hidden="true"></span> The party starts at the platform</div>
+      <h1>Flip. Pick. <span>Play.</span></h1>
+      <p>One bottle, your crew, and a little friendly chaos.</p>
+    </div>
+    <div class="game-card">
+      <section class="station" aria-label="Animated railway platform">
+        <div class="stars" aria-hidden="true"></div>
+        <div class="city" aria-hidden="true">
+          <span class="building" style="--height:45%"></span>
+          <span class="building" style="--height:75%"></span>
+          <span class="building" style="--height:60%"></span>
+          <span class="building" style="--height:91%"></span>
+          <span class="building" style="--height:54%"></span>
+          <span class="building" style="--height:72%"></span>
+          <span class="building" style="--height:49%"></span>
+          <span class="building" style="--height:83%"></span>
+          <span class="building" style="--height:63%"></span>
+          <span class="building" style="--height:45%"></span>
+        </div>
+        <div class="signal" aria-hidden="true"></div>
+        <div class="track" aria-hidden="true"></div>
+        <div class="station-copy">
+          <strong>PLATFORM 01</strong>
+          <span>Next stop: good times</span>
+        </div>
+        <div class="game-status"><span class="live-dot" aria-hidden="true"></span><span id="statusText">READY TO PLAY</span></div>
+        <div class="bottle-stage">
+          <div class="bottle-wrap">
+            <svg class="bottle" id="bottle" viewBox="0 0 80 160" role="img" aria-label="A water bottle ready to flip">
+              <defs>
+                <linearGradient id="glass" x1="0" x2="1">
+                  <stop offset="0" stop-color="#e5f6ff" stop-opacity=".62"/>
+                  <stop offset=".32" stop-color="#fff" stop-opacity=".92"/>
+                  <stop offset=".68" stop-color="#d5f5ff" stop-opacity=".68"/>
+                  <stop offset="1" stop-color="#9ad8ee" stop-opacity=".54"/>
+                </linearGradient>
+                <linearGradient id="water" x1="0" x2="1">
+                  <stop offset="0" stop-color="#62c8e8" stop-opacity=".72"/>
+                  <stop offset=".48" stop-color="#99edff" stop-opacity=".88"/>
+                  <stop offset="1" stop-color="#52afd9" stop-opacity=".74"/>
+                </linearGradient>
+              </defs>
+              <path d="M31 5h18v13c0 4 3 7 7 10 6 5 9 11 9 20v93c0 8-6 14-14 14H29c-8 0-14-6-14-14V48c0-9 3-15 10-20 4-3 6-6 6-10V5Z" fill="url(#glass)" stroke="rgba(255,255,255,.76)" stroke-width="2"/>
+              <path d="M19 75c9-7 15 4 24 0s15-4 22 1v65c0 5-4 9-9 9H29c-6 0-10-4-10-10V75Z" fill="url(#water)" opacity=".88"/>
+              <path d="M31 5h18v11H31z" rx="2" fill="#d8fa62" stroke="#f4ffbc" stroke-width="1.5"/>
+              <path d="M23 39c0-4 3-8 6-10M22 50v16" fill="none" stroke="white" stroke-linecap="round" stroke-opacity=".78" stroke-width="3"/>
+              <path d="M29 90h24v4H29z" rx="2" fill="#fff" opacity=".7"/>
+              <path d="M33 99h16v2H33z" rx="1" fill="#fff" opacity=".56"/>
+            </svg>
+          </div>
+          <div class="bottle-caption" aria-live="polite">
+            <strong id="stationHeadline">All aboard!</strong>
+            <span id="stationSubhead">Add your crew and flip to pick a player.</span>
+          </div>
+        </div>
+      </section>
+      <section class="controls" aria-label="Game controls">
+        <div id="setupScreen">
+          <p class="setup-label">First things first</p>
+          <h2>Who's playing?</h2>
+          <p class="subtext">Add at least two players, then let the bottle choose who’s up.</p>
+          <form class="player-form" id="playerForm">
+            <label class="visually-hidden" for="playerInput">Player name</label>
+            <input id="playerInput" name="player" maxlength="20" autocomplete="off" placeholder="Enter a player name" required>
+            <button class="add-button" type="submit" aria-label="Add player">+</button>
+          </form>
+          <ul class="player-list" id="playerList" aria-label="Players"></ul>
+          <p class="mode-title">Pick your ride</p>
+          <div class="mode-picker" role="group" aria-label="Round type">
+            <button class="mode-button" type="button" data-mode="choose" aria-pressed="true">Your choice</button>
+            <button class="mode-button" type="button" data-mode="random" aria-pressed="false">Surprise me</button>
+            <button class="mode-button" type="button" data-mode="truth" aria-pressed="false">Truths only</button>
+          </div>
+          <button class="primary-button" id="startButton" type="button" disabled>Start the game <span aria-hidden="true">→</span></button>
+          <p class="fine-print">No pressure, no points lost. Anyone can pass anytime.</p>
+        </div>
+        <div class="round-screen" id="roundScreen" hidden>
+          <div class="round-top">
+            <span class="round-number" id="roundNumber">ROUND 01</span>
+            <button class="change-players" id="editPlayersButton" type="button">✎ Edit crew</button>
+          </div>
+          <div id="spinPanel">
+            <p class="setup-label">The bottle has landed</p>
+            <h2 id="selectedHeading">Your turn!</h2>
+            <p class="selected-player" id="selectedMessage">The bottle picked <strong></strong></p>
+            <p class="subtext">Pick a path, or let the game surprise you.</p>
+            <div class="choice-row" id="choiceRow">
+              <button class="choice-button truth-button" type="button" data-choice="truth">
+                <span class="choice-emoji" aria-hidden="true">💭</span><strong>Truth</strong><small>Tell us something</small>
+              </button>
+              <button class="choice-button dare-button" type="button" data-choice="dare">
+                <span class="choice-emoji" aria-hidden="true">⚡</span><strong>Dare</strong><small>Take on a challenge</small>
+              </button>
+            </div>
+            <div class="prompt-card" id="promptCard" hidden aria-live="polite">
+              <span class="prompt-tag" id="promptTag"></span>
+              <p class="prompt-text" id="promptText"></p>
+            </div>
+            <div class="round-actions">
+              <button class="primary-button" id="flipButton" type="button">↻ Flip the bottle</button>
+              <button class="secondary-button" id="passButton" type="button">Pass</button>
+            </div>
+            <p class="helper" id="roundHelper">Pick truth or dare to reveal your prompt.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+    <p class="footer-note"><strong>Good vibes only.</strong> Make every dare kind, safe, and totally optional.</p>
+    <div class="visually-hidden" id="announcements" aria-live="polite"></div>
+  </main>
+  <script>
+    const truths = [
+      "What is a tiny thing that always makes your day better?",
+      "What is the funniest thing you believed as a kid?",
+      "What is a song you secretly know every word to?",
+      "What is your most unusual snack combination?",
+      "What is one skill you wish you could learn instantly?",
+      "What is the silliest thing you are afraid of?",
+      "What is your favorite memory with this group?",
+      "If you could visit anywhere tomorrow, where would you go?",
+      "What is a movie you could watch over and over?",
+      "What is the kindest thing someone has done for you?",
+      "What is a nickname you have had?",
+      "What is the most spontaneous thing you have done?",
+      "What always makes you laugh, no matter what?",
+      "What is one thing you are proud of this week?",
+      "Would you rather explore space or the deepest ocean?",
+      "What is your ideal way to spend a day off?",
+      "What is one food you would happily eat every day?",
+      "What is a talent you would love to show off?",
+      "Which fictional world would you visit for a day?",
+      "What is the best advice you have ever received?",
+      "What is one thing you find surprisingly relaxing?",
+      "What is your funniest harmless mishap?",
+      "What is something new you would like to try?",
+      "What is your go-to dance move?",
+      "If your pet could talk, what would it say about you?",
+      "What is a small adventure you still remember?",
+      "What is one thing your friends might not guess about you?",
+      "What would you name a boat you owned?",
+      "What is your favorite way to cheer up a friend?",
+      "What is the weirdest dream you can remember?"
+    ];
+    const dares = [
+      "Do your best robot dance for 10 seconds.",
+      "Make up a two-line song about the person to your left.",
+      "Do your best movie-trailer voice to introduce the next player.",
+      "Try to say the alphabet backwards as far as you can.",
+      "Give everyone a dramatic, royal wave.",
+      "Balance on one foot and count to 10.",
+      "Make your best animal impression and let the group guess.",
+      "Invent a new handshake with another player.",
+      "Describe your day like a sports commentator for 15 seconds.",
+      "Do a slow-motion celebration in complete silence.",
+      "Say three nice things about the group.",
+      "Pretend the floor is a runway and strike your best pose.",
+      "Make up a cheerful slogan for the room you're in.",
+      "Do your best tiny victory dance.",
+      "Narrate what you are doing like a nature documentary.",
+      "Try to make the group laugh in 10 seconds.",
+      "Hum a song for the group to guess.",
+      "Invent a friendly superhero name for yourself.",
+      "Do five dramatic air high-fives.",
+      "Give the next player an imaginary award and a speech.",
+      "Talk like a pirate until your next turn.",
+      "Make a funny face and hold it for five seconds.",
+      "Try a tongue twister of your choice three times.",
+      "Pretend to be a game-show host for the next 10 seconds.",
+      "Show the group your best imaginary dance move.",
+      "Give a weather report for the room you're in.",
+      "Do your best impression of a sleepy cat.",
+      "Describe your favorite snack like it's a luxury item.",
+      "Strike a pose like you just won a gold medal.",
+      "Make up a new word and teach everyone what it means."
+    ];
+
+    const players = ["Player 1", "Player 2"];
+    const playerForm = document.getElementById("playerForm");
+    const playerInput = document.getElementById("playerInput");
+    const playerList = document.getElementById("playerList");
+    const startButton = document.getElementById("startButton");
+    const setupScreen = document.getElementById("setupScreen");
+    const roundScreen = document.getElementById("roundScreen");
+    const spinPanel = document.getElementById("spinPanel");
+    const choiceRow = document.getElementById("choiceRow");
+    const promptCard = document.getElementById("promptCard");
+    const promptTag = document.getElementById("promptTag");
+    const promptText = document.getElementById("promptText");
+    const flipButton = document.getElementById("flipButton");
+    const passButton = document.getElementById("passButton");
+    const bottle = document.getElementById("bottle");
+    const statusText = document.getElementById("statusText");
+    const stationHeadline = document.getElementById("stationHeadline");
+    const stationSubhead = document.getElementById("stationSubhead");
+    const roundHelper = document.getElementById("roundHelper");
+    const selectedMessage = document.getElementById("selectedMessage");
+    const roundNumber = document.getElementById("roundNumber");
+    const announcements = document.getElementById("announcements");
+    let mode = "choose";
+    let currentPlayer = "";
+    let previousPlayer = "";
+    let round = 0;
+    let busy = false;
+
+    function renderPlayers() {
+      playerList.replaceChildren();
+      players.forEach((name, index) => {
+        const item = document.createElement("li");
+        item.className = "player-chip";
+        const label = document.createElement("span");
+        label.textContent = name;
+        const remove = document.createElement("button");
+        remove.className = "remove-player";
+        remove.type = "button";
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", `Remove ${name}`);
+        remove.addEventListener("click", () => {
+          players.splice(index, 1);
+          renderPlayers();
+        });
+        item.append(label, remove);
+        playerList.append(item);
+      });
+      startButton.disabled = players.length < 2;
+    }
+
+    playerForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = playerInput.value.trim();
+      if (!name) return;
+      if (players.some((player) => player.toLowerCase() === name.toLowerCase())) {
+        playerInput.setCustomValidity("That player is already in the game.");
+        playerInput.reportValidity();
+        return;
+      }
+      playerInput.setCustomValidity("");
+      players.push(name);
+      playerInput.value = "";
+      renderPlayers();
+      playerInput.focus();
+    });
+    playerInput.addEventListener("input", () => playerInput.setCustomValidity(""));
+    document.querySelectorAll(".mode-button").forEach((button) => {
+      button.addEventListener("click", () => {
+        mode = button.dataset.mode;
+        document.querySelectorAll(".mode-button").forEach((option) => {
+          option.setAttribute("aria-pressed", String(option === button));
+        });
+          document.querySelector('[data-choice="dare"]').hidden = mode === "truth";
+      });
+    });
+
+    function setStation(headline, subhead, status) {
+      stationHeadline.textContent = headline;
+      stationSubhead.textContent = subhead;
+      statusText.textContent = status;
+    }
+
+    function startRound() {
+      setupScreen.hidden = true;
+      roundScreen.hidden = false;
+      nextRound(true);
+    }
+
+    function nextRound(first = false) {
+      if (players.length < 2) {
+        editPlayers();
+        return;
+      }
+      busy = false;
+      promptCard.hidden = true;
+      choiceRow.hidden = false;
+      flipButton.disabled = false;
+      flipButton.textContent = "↻ Flip the bottle";
+      passButton.textContent = "Pass";
+      roundHelper.textContent = "Pick truth or dare to reveal your prompt.";
+      round += first ? 0 : 1;
+      roundNumber.textContent = `ROUND ${String(round + 1).padStart(2, "0")}`;
+      setStation("Who's up next?", "Give the bottle a flip to find out.", "BOTTLE READY");
+      selectedMessage.innerHTML = "The bottle picked <strong></strong>";
+      selectedPlayerText().textContent = "";
+      spinPanel.querySelector(".setup-label").textContent = "Next up";
+      spinPanel.querySelector("h2").textContent = "Who's turn is it?";
+      spinPanel.querySelector(".subtext").textContent = "Flip the bottle and let the tracks decide.";
+      choiceRow.hidden = true;
+      flipButton.focus();
+      flipPlayer();
+    }
+
+    function selectedPlayerText() {
+      return selectedMessage.querySelector("strong");
+    }
+
+    function flipPlayer() {
+      if (busy) return;
+      busy = true;
+      promptCard.hidden = true;
+      choiceRow.hidden = true;
+      flipButton.disabled = true;
+      setStation("Bottle in the air!", "Who will it land on?", "FLIPPING");
+      stationHeadline.textContent = "Bottle in the air!";
+      stationSubhead.textContent = "Who will it land on?";
+      bottle.classList.remove("flip");
+      void bottle.getBoundingClientRect();
+      bottle.classList.add("flip");
+      window.setTimeout(() => {
+        let choices = players.filter((player) => player !== previousPlayer);
+        if (choices.length === 0) choices = players;
+        currentPlayer = choices[Math.floor(Math.random() * choices.length)];
+        previousPlayer = currentPlayer;
+        busy = false;
+        flipButton.disabled = false;
+        spinPanel.querySelector(".setup-label").textContent = "The bottle has landed";
+        spinPanel.querySelector("h2").textContent = `${currentPlayer}'s turn!`;
+        selectedPlayerText().textContent = currentPlayer;
+        flipButton.textContent = "↻ Spin again";
+        if (mode === "random") {
+          announcements.textContent = `${currentPlayer} is up. A surprise challenge is on the way.`;
+          revealPrompt(Math.random() < .5 ? "truth" : "dare");
+        } else {
+          choiceRow.hidden = false;
+          roundHelper.textContent = "Pick truth or dare to reveal your prompt.";
+          spinPanel.querySelector(".subtext").textContent = "Pick a path, or spin again for another player.";
+          setStation(`${currentPlayer}'s up!`, "Pick truth or dare to play.", "YOUR TURN");
+          announcements.textContent = `${currentPlayer} is up. Choose ${mode === "truth" ? "a truth prompt" : "truth or dare"}.`;
+        }
+      }, 1220);
+    }
+
+    function revealPrompt(choice) {
+      if (busy || !currentPlayer) return;
+      if (mode === "random") {
+        choice = Math.random() < .5 ? "truth" : "dare";
+      } else if (mode === "truth") {
+        choice = "truth";
+      }
+      const truth = choice === "truth";
+      const prompts = truth ? truths : dares;
+      const prompt = prompts[Math.floor(Math.random() * prompts.length)];
+      choiceRow.hidden = true;
+      promptCard.hidden = false;
+      promptCard.classList.remove("prompt-card");
+      void promptCard.offsetWidth;
+      promptCard.classList.add("prompt-card");
+      promptTag.textContent = truth ? "💭 Truth stop" : "⚡ Dare stop";
+      promptTag.className = `prompt-tag ${truth ? "truth" : "dare"}`;
+      promptText.textContent = prompt;
+      flipButton.textContent = "Next round →";
+      flipButton.disabled = false;
+      roundHelper.textContent = "Not feeling it? Passing is always okay.";
+      setStation(truth ? "Truth time!" : "Dare time!", "No pressure. Have fun with it.", "CHALLENGE");
+      announcements.textContent = `${currentPlayer}'s ${truth ? "truth" : "dare"}: ${prompt}`;
+    }
+
+    function editPlayers() {
+      busy = false;
+      setupScreen.hidden = false;
+      roundScreen.hidden = true;
+      promptCard.hidden = true;
+      setStation("All aboard!", "Add your crew and flip to pick a player.", "READY TO PLAY");
+      playerInput.focus();
+      renderPlayers();
+    }
+
+    startButton.addEventListener("click", startRound);
+    document.getElementById("editPlayersButton").addEventListener("click", editPlayers);
+    flipButton.addEventListener("click", () => {
+      if (promptCard.hidden) {
+        flipPlayer();
+      } else {
+        nextRound();
+      }
+    });
+    passButton.addEventListener("click", () => nextRound());
+    document.querySelectorAll("[data-choice]").forEach((button) => {
+      button.addEventListener("click", () => revealPrompt(button.dataset.choice));
+    });
+    renderPlayers();
+  </script>
+</body>
+</html>
